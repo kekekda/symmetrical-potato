@@ -1,0 +1,559 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI学习规划助手</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+            .header h1 {
+                font-size: 1.8rem;
+                margin-bottom: 5px;
+            }
+
+            .header p {
+                opacity: 0.9;
+            }
+
+        .content {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+            .panel h2 {
+                color: var(--primary);
+                margin-bottom: 15px;
+                font-size: 1.3rem;
+                border-bottom: 1px solid #dee2e6;
+                padding-bottom: 8px;
+            }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+            button:hover {
+                background-color: var(--secondary);
+            }
+
+        .timer-container {
+            text-align: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+            .timer-controls button {
+                flex: 1;
+            }
+
+        .start-btn {
+            background-color: #2ecc71;
+        }
+
+        .pause-btn {
+            background-color: #f39c12;
+        }
+
+        .reset-btn {
+            background-color: #e74c3c;
+        }
+
+        .chat-container {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: white;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background-color: var(--primary);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background-color: #e9ecef;
+            color: var(--dark);
+            border-bottom-left-radius: 5px;
+        }
+
+        .task-status {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+            .task-status button {
+                flex: 1;
+            }
+
+        .completed-btn {
+            background-color: #2ecc71;
+        }
+
+        .incomplete-btn {
+            background-color: #e74c3c;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .pomodoro-info {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #e8f4fd;
+            border-radius: 5px;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI学习规划助手</h1>
+            <p>智能规划学习时间，番茄钟专注法助你高效学习</p>
+        </div>
+
+        <div class="content">
+            <div class="left-panel">
+                <div class="panel">
+                    <h2>学习任务规划</h2>
+                    <div class="form-group">
+                        <label for="task">学习任务</label>
+                        <textarea id="task" placeholder="请输入你的学习任务..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">总学习时长 (分钟)</label>
+                        <input type="number" id="duration" min="25" value="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficulty">任务难度</label>
+                        <select id="difficulty">
+                            <option value="easy">简单</option>
+                            <option value="medium" selected>中等</option>
+                            <option value="hard">困难</option>
+                        </select>
+                    </div>
+
+                    <button id="plan-btn">生成学习计划</button>
+                </div>
+
+                <div class="panel">
+                    <h2>学习计划</h2>
+                    <div id="plan-result" class="pomodoro-info">
+                        请先输入学习任务和时长，然后点击"生成学习计划"
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="panel">
+                    <h2>番茄钟计时器</h2>
+                    <div class="timer-container">
+                        <div class="timer-mode">
+                            <span id="mode-label">准备学习</span>
+                        </div>
+                        <div class="timer-display" id="timer">25:00</div>
+                        <div class="timer-controls">
+                            <button class="start-btn" id="start-btn">开始</button>
+                            <button class="pause-btn" id="pause-btn">暂停</button>
+                            <button class="reset-btn" id="reset-btn">重置</button>
+                        </div>
+                        <div class="pomodoro-info">
+                            <p>番茄钟工作法：25分钟专注学习 + 5分钟休息</p>
+                            <p>当前番茄钟: <span id="pomodoro-count">0</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>AI助手对话</h2>
+                    <div class="chat-container" id="chat-container">
+                        <div class="message ai-message">
+                            你好！我是你的AI学习规划助手。请告诉我你的学习任务和可用时间，我会帮你制定合理的学习计划。
+                        </div>
+                    </div>
+
+                    <div class="task-status">
+                        <button class="completed-btn" id="completed-btn">提前完成任务</button>
+                        <button class="incomplete-btn" id="incomplete-btn">未完成任务</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const planBtn = document.getElementById('plan-btn');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const completedBtn = document.getElementById('completed-btn');
+        const incompleteBtn = document.getElementById('incomplete-btn');
+        const timerDisplay = document.getElementById('timer');
+        const modeLabel = document.getElementById('mode-label');
+        const pomodoroCount = document.getElementById('pomodoro-count');
+        const chatContainer = document.getElementById('chat-container');
+        const planResult = document.getElementById('plan-result');
+
+        // 番茄钟状态
+        let isRunning = false;
+        let isWorkTime = true;
+        let timer;
+        let timeLeft = 25 * 60; // 25分钟工作时间
+        let currentPomodoro = 0;
+
+        // Dify API配置
+        const API_URL = 'https://api.dify.ai/v1/chat-messages';
+        const API_KEY = 'app-KYkMRSlSJQjUmO4uSsSWohm4';
+
+        // 初始化
+        function init() {
+            updateTimerDisplay();
+
+            // 事件监听
+            planBtn.addEventListener('click', generatePlan);
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            completedBtn.addEventListener('click', () => reportCompletion(true));
+            incompleteBtn.addEventListener('click', () => reportCompletion(false));
+        }
+
+        // 生成学习计划
+        async function generatePlan() {
+            const task = document.getElementById('task').value;
+            const duration = parseInt(document.getElementById('duration').value);
+            const difficulty = document.getElementById('difficulty').value;
+
+            if (!task) {
+                alert('请输入学习任务');
+                return;
+            }
+
+            if (duration < 25) {
+                alert('学习时长至少需要25分钟');
+                return;
+            }
+
+            // 添加到聊天记录
+            addMessage(`学习任务: ${task}\n总时长: ${duration}分钟\n难度: ${getDifficultyText(difficulty)}`, 'user');
+
+            // 计算番茄钟数量
+            const pomodoroCount = Math.floor(duration / 30); // 每个番茄钟30分钟(25+5)
+            const remainingTime = duration % 30;
+
+            // 显示基本计划
+            let planHTML = `<p><strong>任务:</strong> ${task}</p>`;
+            planHTML += `<p><strong>总时长:</strong> ${duration}分钟</p>`;
+            planHTML += `<p><strong>番茄钟安排:</strong> ${pomodoroCount}个完整番茄钟`;
+
+            if (remainingTime > 0) {
+                planHTML += ` + ${remainingTime}分钟额外学习时间`;
+            }
+
+            planHTML += `</p><p><strong>建议:</strong></p><ul>`;
+            planHTML += `<li>每个番茄钟: 25分钟学习 + 5分钟休息</li>`;
+
+            if (difficulty === 'hard') {
+                planHTML += `<li>由于任务难度较高，建议每完成2个番茄钟后延长休息时间至10分钟</li>`;
+            } else if (difficulty === 'easy') {
+                planHTML += `<li>任务较为简单，可以适当增加每个番茄钟的学习内容</li>`;
+            }
+
+            planHTML += `<li>完成所有番茄钟后，进行15-20分钟的总结回顾</li>`;
+            planHTML += `</ul>`;
+
+            planResult.innerHTML = planHTML;
+
+            // 调用Dify API获取AI建议
+            try {
+                const response = await callDifyAPI(task, duration, difficulty);
+                addMessage(response, 'ai');
+            } catch (error) {
+                console.error('调用API失败:', error);
+                addMessage('抱歉，暂时无法获取AI建议。请检查网络连接或稍后重试。', 'ai');
+            }
+        }
+
+        // 调用Dify API
+        async function callDifyAPI(task, duration, difficulty) {
+            const userMessage = `学习任务: ${task}, 总时长: ${duration}分钟, 难度: ${getDifficultyText(difficulty)}。请帮我制定一个合理的学习计划，使用番茄钟工作法。`;
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    inputs: {},
+                    query: userMessage,
+                    response_mode: 'blocking',
+                    user: 'learning-assistant-user'
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.answer;
+        }
+
+        // 报告任务完成情况
+        async function reportCompletion(isCompleted) {
+            const task = document.getElementById('task').value;
+
+            if (!task) {
+                alert('请先设置学习任务');
+                return;
+            }
+
+            const message = isCompleted ?
+                `我已经提前完成了学习任务: ${task}` :
+                `我未能按时完成学习任务: ${task}`;
+
+            addMessage(message, 'user');
+
+            try {
+                const response = await callDifyCompletionAPI(task, isCompleted);
+                addMessage(response, 'ai');
+            } catch (error) {
+                console.error('调用API失败:', error);
+                addMessage('抱歉，暂时无法获取AI反馈。请检查网络连接或稍后重试。', 'ai');
+            }
+        }
+
+        // 调用Dify API报告完成情况
+        async function callDifyCompletionAPI(task, isCompleted) {
+            const userMessage = isCompleted ?
+                `我已经提前完成了学习任务: ${task}。请给我一些鼓励的话。` :
+                `我未能按时完成学习任务: ${task}。请安慰我并给我一些建议。`;
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    inputs: {},
+                    query: userMessage,
+                    response_mode: 'blocking',
+                    user: 'learning-assistant-user'
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.answer;
+        }
+
+        // 番茄钟计时器功能
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timer = setInterval(updateTimer, 1000);
+                startBtn.textContent = '继续';
+            }
+        }
+
+        function pauseTimer() {
+            if (isRunning) {
+                isRunning = false;
+                clearInterval(timer);
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            isWorkTime = true;
+            timeLeft = 25 * 60;
+            currentPomodoro = 0;
+            modeLabel.textContent = '准备学习';
+            updateTimerDisplay();
+            pomodoroCount.textContent = currentPomodoro;
+        }
+
+        function updateTimer() {
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateTimerDisplay();
+            } else {
+                // 时间到
+                clearInterval(timer);
+                isRunning = false;
+
+                if (isWorkTime) {
+                    // 工作时间结束，切换到休息时间
+                    isWorkTime = false;
+                    timeLeft = 5 * 60; // 5分钟休息
+                    currentPomodoro++;
+                    pomodoroCount.textContent = currentPomodoro;
+                    modeLabel.textContent = '休息时间';
+                    alert('工作时间结束！该休息一下了。');
+                } else {
+                    // 休息时间结束，切换回工作时间
+                    isWorkTime = true;
+                    timeLeft = 25 * 60; // 25分钟工作
+                    modeLabel.textContent = '学习时间';
+                    alert('休息时间结束！准备开始下一个番茄钟。');
+                }
+
+                updateTimerDisplay();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // 辅助函数
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(sender === 'user' ? 'user-message' : 'ai-message');
+            messageDiv.textContent = text;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function getDifficultyText(difficulty) {
+            switch (difficulty) {
+                case 'easy': return '简单';
+                case 'medium': return '中等';
+                case 'hard': return '困难';
+                default: return '未知';
+            }
+        }
+
+        // 初始化应用
+        init();
+    </script>
+</body>
+</html>
